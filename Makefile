@@ -85,6 +85,6 @@ clean:
 	@rm -rf $(DIST_DIR)
 
 release-tag:
-	@test "$(VERSION)" != "dev" && -n "$(VERSION)" || (echo "Usage: make release-tag VERSION=x.y.z" && exit 1)
+	@test "$(VERSION)" != "dev" && test -n "$(VERSION)" || (echo "Usage: make release-tag VERSION=x.y.z" && exit 1)
 	@git tag "v$(VERSION)"
 	@git push origin "v$(VERSION)"
