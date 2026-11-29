@@ -1,15 +1,12 @@
 ---
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import "@fontsource-variable/space-grotesk";
 import "../styles/landing.css";
 import { siteConfig } from "../data/docs";
 const groups = [
   { name: "OpenAI", models: [["gpt-6.2-astra",11],["gpt-6.2-sol",11],["gpt-6.1-terra",11],["gpt-6-luna",11]] },
   { name: "Anthropic", models: [["claude-fable-5-2",15],["claude-opus-5-5",15],["claude-sonnet-5-5",15],["claude-haiku-5-5",15]] },
   { name: "Google", models: [["gemini-4-neon",39],["gemini-4-carbon",36],["gemini-4-hydrogen",36]] }
-];
-const examples = [
-  ["File", "tokencount --model gpt-6.2-astra README.md"],
-  ["Pipe", "git diff | tokencount --model claude-sonnet-5-5"],
-  ["String", "tokencount --model gemini-4-neon --text 'Hello'"]
 ];
 const install = "curl -fsSL https://tokencount.ashray.xyz/install.sh | sh";
 const windows = "irm https://tokencount.ashray.xyz/install.ps1 | iex";
@@ -26,48 +23,39 @@ const windows = "irm https://tokencount.ashray.xyz/install.ps1 | iex";
 <body>
   <header class="wrap mast">
     <a class="wordmark" href="/" aria-label="tokencount home"><span class="tally" aria-hidden="true"></span>tokencount</a>
-    <nav aria-label="Main navigation"><a href="/docs">Docs</a><a href={siteConfig.repoUrl}>GitHub ↗</a></nav>
+    <nav aria-label="Main navigation">
+      <a href="/docs">Docs</a>
+      <a href={siteConfig.repoUrl}>GitHub <ArrowUpRight size={15} aria-hidden="true" /></a>
+    </nav>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="pitch">
-        <h1>Count tokens<span class="punct">.</span><br/><em>From your <br/>terminal.</em></h1>
-        <p>Pass a file, pipe a diff, or count a string. Get input token counts directly from OpenAI, Anthropic, and Google.</p>
-        <a class="primary" href="#install">Install tokencount <span aria-hidden="true">↓</span></a>
-      </div>
-      <figure class="instrument">
-        <figcaption><span class="led"></span>Sample reading</figcaption>
-        <label for="model">Model</label>
-        <select id="model">{groups.map(group => <optgroup label={group.name}>{group.models.map(([id,count])=><option value={id} data-count={count}>{id}</option>)}</optgroup>)}</select>
-        <div class="input-label">Input</div>
-        <code class="sample">hello from tokencount</code>
-        <div class="readout"><span id="digits" aria-hidden="true"><i>0</i><i>1</i><i>1</i></span><span class="unit">input<br/>tokens</span></div>
-        <output id="result" class="sr" aria-live="polite">11 input tokens</output>
-        <p class="caption">Recorded API counts for the same text across 11 models.</p>
-      </figure>
-    </section>
-    <section id="install" class="manual">
-      <div><h2>Install</h2><p>Choose your shell, then set your provider’s API key. <a href="/docs/quickstart">Quickstart ↗</a></p></div>
-      <div class="shellbox">
-        <label for="os">Platform</label>
+      <h1>Count tokens.<br/><span>From your terminal.</span></h1>
+      <p>Pass a file, pipe a diff, or count a string with OpenAI, Anthropic, and Google.</p>
+      <div class="install">
+        <label for="os">Install for</label>
         <select id="os"><option value={install}>macOS / Linux</option><option value={windows}>Windows PowerShell</option></select>
         <div class="command"><code id="installer">{install}</code><button id="copy" type="button">Copy</button></div>
         <span role="status" class="sr" id="copy-status"></span>
       </div>
+      <a href="/docs/quickstart">Set up your API key <ArrowUpRight size={16} aria-hidden="true" /></a>
     </section>
-    <section class="manual examples">
-      <div><h2>Count an input</h2><p>Read an integer from stdout, or add <code>--json</code> for structured output.</p></div>
-      <dl>{examples.map(([label,command])=><div><dt>{label}</dt><dd><code>{command}</code></dd></div>)}</dl>
+    <section class="sample" aria-labelledby="example">
+      <div>
+        <h2 id="example">Sample count</h2>
+        <p>Recorded for <q>hello from tokencount</q></p>
+      </div>
+      <div class="reading">
+        <select id="model" aria-label="Sample model">{groups.map(group => <optgroup label={group.name}>{group.models.map(([id,count])=><option value={id} data-count={count}>{id}</option>)}</optgroup>)}</select>
+        <output id="result" aria-live="polite">11 tokens</output>
+      </div>
     </section>
   </main>
-  <footer class="wrap"><span>tokencount</span><a href="/docs/command-reference">Model reference ↗</a></footer>
   <script>
     const model = document.querySelector<HTMLSelectElement>("#model")!;
     function updateReading() {
       const count = model.selectedOptions[0].dataset.count!;
-      const digits = count.padStart(3, "0");
-      document.querySelectorAll("#digits i").forEach((digit, i) => digit.textContent = digits[i]);
-      document.querySelector("#result")!.textContent = count + " input tokens";
+      document.querySelector("#result")!.textContent = count + " tokens";
     }
     model.addEventListener("change", updateReading);
     updateReading();
