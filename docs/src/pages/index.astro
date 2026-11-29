@@ -1,8 +1,101 @@
 ---
-import BaseLayout from "zuedocs/layouts/BaseLayout.astro";
-import { siteConfig, primaryNav } from "../data/docs";
+import "../styles/landing.css";
+import { siteConfig } from "../data/docs";
+const groups = [
+  { name: "OpenAI", models: [["gpt-6.2-astra",11],["gpt-6.2-sol",11],["gpt-6.1-terra",11],["gpt-6-luna",11]] },
+  { name: "Anthropic", models: [["claude-fable-5-2",15],["claude-opus-5-5",15],["claude-sonnet-5-5",15],["claude-haiku-5-5",15]] },
+  { name: "Google", models: [["gemini-4-neon",39],["gemini-4-carbon",36],["gemini-4-hydrogen",36]] }
+];
+const examples = [
+  ["File", "tokencount --model gpt-6.2-astra README.md"],
+  ["Pipe", "git diff | tokencount --model claude-sonnet-5-5"],
+  ["String", "tokencount --model gemini-4-neon --text 'Hello'"]
+];
+const install = "curl -fsSL https://tokencount.ashray.xyz/install.sh | sh";
+const windows = "irm https://tokencount.ashray.xyz/install.ps1 | iex";
 ---
-<BaseLayout title="tokencount" description={siteConfig.description} siteConfig={siteConfig} primaryNav={primaryNav}>
-<section class="hero shell"><div class="hero__copy"><h1>Count tokens from your terminal.</h1><p class="hero__lede">Pass a file, pipe a diff, or type a string. Get the input count directly from OpenAI, Anthropic, or Google.</p><div class="hero__actions"><a href="/docs/quickstart" class="button button--solid">Install tokencount</a><a href="/docs/command-reference" class="button button--ghost">Supported models</a></div></div><aside class="hero__panel"><p>macOS and Linux</p><pre><code>curl -fsSL https://tokencount.ashray.xyz/install.sh | sh</code></pre><p>Count a file</p><pre><code>tokencount --model gemini-4-neon README.md</code></pre></aside></section>
-</BaseLayout>
-<style>pre{overflow-x:auto;padding:1rem;background:#10232d;color:white;border-radius:.4rem}.hero__panel{min-width:0}</style>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Count input tokens from your terminal with OpenAI, Anthropic, and Google. Pass a file, pipe stdin, or count a string." />
+  <link rel="canonical" href={Astro.site} />
+  <title>tokencount | Count tokens from your terminal</title>
+</head>
+<body>
+  <header class="wrap mast">
+    <a class="wordmark" href="/" aria-label="tokencount home"><span class="tally" aria-hidden="true"></span>tokencount</a>
+    <nav aria-label="Main navigation"><a href="/docs">Docs</a><a href={siteConfig.repoUrl}>GitHub ↗</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="pitch">
+        <h1>Count tokens<span class="punct">.</span><br/><em>From your <br/>terminal.</em></h1>
+        <p>Pass a file, pipe a diff, or count a string. Get input token counts directly from OpenAI, Anthropic, and Google.</p>
+        <a class="primary" href="#install">Install tokencount <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="instrument">
+        <figcaption><span class="led"></span>Sample reading</figcaption>
+        <label for="model">Model</label>
+        <select id="model">{groups.map(group => <optgroup label={group.name}>{group.models.map(([id,count])=><option value={id} data-count={count}>{id}</option>)}</optgroup>)}</select>
+        <div class="input-label">Input</div>
+        <code class="sample">hello from tokencount</code>
+        <div class="readout"><span id="digits" aria-hidden="true"><i>0</i><i>1</i><i>1</i></span><span class="unit">input<br/>tokens</span></div>
+        <output id="result" class="sr" aria-live="polite">11 input tokens</output>
+        <p class="caption">Recorded API counts for the same text across 11 models.</p>
+      </figure>
+    </section>
+    <section id="install" class="manual">
+      <div><h2>Install</h2><p>Choose your shell, then set your provider’s API key. <a href="/docs/quickstart">Quickstart ↗</a></p></div>
+      <div class="shellbox">
+        <label for="os">Platform</label>
+        <select id="os"><option value={install}>macOS / Linux</option><option value={windows}>Windows PowerShell</option></select>
+        <div class="command"><code id="installer">{install}</code><button id="copy" type="button">Copy</button></div>
+        <span role="status" class="sr" id="copy-status"></span>
+      </div>
+    </section>
+    <section class="manual examples">
+      <div><h2>Count an input</h2><p>Read an integer from stdout, or add <code>--json</code> for structured output.</p></div>
+      <dl>{examples.map(([label,command])=><div><dt>{label}</dt><dd><code>{command}</code></dd></div>)}</dl>
+    </section>
+  </main>
+  <footer class="wrap"><span>tokencount</span><a href="/docs/command-reference">Model reference ↗</a></footer>
+  <script>
+    const model = document.querySelector<HTMLSelectElement>("#model")!;
+    function updateReading() {
+      const count = model.selectedOptions[0].dataset.count!;
+      const digits = count.padStart(3, "0");
+      document.querySelectorAll("#digits i").forEach((digit, i) => digit.textContent = digits[i]);
+      document.querySelector("#result")!.textContent = count + " input tokens";
+    }
+    model.addEventListener("change", updateReading);
+    updateReading();
+    const platform = document.querySelector<HTMLSelectElement>("#os")!;
+    const installer = document.querySelector("#installer")!;
+    const copy = document.querySelector<HTMLButtonElement>("#copy")!;
+    const status = document.querySelector("#copy-status")!;
+    function updateInstaller() {
+      installer.textContent = platform.value;
+      copy.textContent = "Copy";
+      status.textContent = "";
+    }
+    platform.addEventListener("change", updateInstaller);
+    updateInstaller();
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(platform.value);
+        copy.textContent = "Copied";
+        status.textContent = "Install command copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(installer);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+        copy.textContent = "Selected";
+        status.textContent = "Press your system copy shortcut to copy the selected command.";
+      }
+    });
+  </script>
+</body>
+</html>
