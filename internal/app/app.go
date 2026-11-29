@@ -20,13 +20,15 @@ const help = `Usage:
   tokencount --model MODEL [--json] [FILE|-]
   tokencount --model MODEL [--json] --text STRING
   tokencount models
+  tokencount auth set|remove openai|anthropic|google
   tokencount --version
   tokencount upgrade [--check]
   tokencount auto-update on|off|status
 
 Reads UTF-8 text from stdin when FILE is omitted or "-".
 Sends the full text to the selected provider and prints its input token count.
-Use "models" to list model IDs and required API key variables.
+Save your provider key once with "tokencount auth set PROVIDER".
+Use "models" to list model IDs and environment overrides.
 `
 
 func Run(args []string, stdout, stderr io.Writer) error {
@@ -35,6 +37,8 @@ func Run(args []string, stdout, stderr io.Writer) error {
 		return nil
 	}
 	switch args[0] {
+	case "auth":
+		return runAuth(args[1:], os.Stdin, stdout, stderr)
 	case "--help", "-h", "help":
 		fmt.Fprint(stdout, help)
 		return nil
@@ -76,12 +80,9 @@ func Run(args []string, stdout, stderr io.Writer) error {
 	if flags.NArg() > 1 || (hasText && flags.NArg() != 0) {
 		return errors.New("supply one file, stdin, or --text")
 	}
-	key := os.Getenv(p.key)
-	if key == "" && p == google {
-		key = os.Getenv("GOOGLE_API_KEY")
-	}
-	if key == "" {
-		return fmt.Errorf("set %s to count with %s", p.key, *model)
+	key, err := p.apiKey()
+	if err != nil {
+		return err
 	}
 	input := *literal
 	if !hasText {

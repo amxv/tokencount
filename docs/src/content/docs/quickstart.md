@@ -18,7 +18,9 @@ On Windows, run `irm https://tokencount.ashray.xyz/install.ps1 | iex` in PowerSh
 
 ## Count tokens
 
-Set the environment variable for the provider you use: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` (also accepts `GOOGLE_API_KEY`).
+Run `tokencount auth set openai`, `tokencount auth set anthropic`, or `tokencount auth set google` once and paste the key at the hidden prompt. Each provider has its own entry in macOS Keychain, Windows Credential Manager, or Linux Secret Service (such as GNOME Keyring). Future counts reuse the saved key. Run the same command to replace it or use `tokencount auth remove PROVIDER` to delete it.
+
+An environment variable takes precedence over a saved key for that run. Use `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` (also accepts `GOOGLE_API_KEY`). This also works on headless Linux without a desktop keyring session.
 
 ```sh
 tokencount models

@@ -27,8 +27,32 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
       - run: go test ./... && go vet ./...
 
+  credential-store:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      TOKENCOUNT_NATIVE_KEYRING_TEST: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gnome-keyring
+          dbus-run-session -- bash -ec '
+            mkdir -p ~/.local/share/keyrings
+            printf %s test | gnome-keyring-daemon --unlock --components=secrets
+            go test ./internal/app -run "^TestStoredKey$" -count=1
+          '
+      - if: runner.os != 'Linux'
+        run: go test ./internal/app -run "^TestStoredKey$" -count=1
+
   build:
-    needs: quality
+    needs: [quality, credential-store]
     runs-on: ubuntu-latest
     strategy:
       matrix:

@@ -8,11 +8,11 @@ import (
 	"time"
 )
 
-type provider struct{ key, endpoint, countField string }
+type provider struct{ name, key, endpoint, countField string }
 
-var openai = provider{"OPENAI_API_KEY", "https://api.openai.com/v1/responses/input_tokens", "input_tokens"}
-var anthropic = provider{"ANTHROPIC_API_KEY", "https://api.anthropic.com/v1/messages/count_tokens", "input_tokens"}
-var google = provider{"GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/models/", "totalTokens"}
+var openai = provider{"openai", "OPENAI_API_KEY", "https://api.openai.com/v1/responses/input_tokens", "input_tokens"}
+var anthropic = provider{"anthropic", "ANTHROPIC_API_KEY", "https://api.anthropic.com/v1/messages/count_tokens", "input_tokens"}
+var google = provider{"google", "GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/models/", "totalTokens"}
 var models = map[string]provider{
 	"gpt-6.2-astra": openai, "gpt-6.2-sol": openai, "gpt-6.1-terra": openai, "gpt-6-luna": openai,
 	"claude-fable-5-2": anthropic, "claude-opus-5-5": anthropic, "claude-sonnet-5-5": anthropic, "claude-haiku-5-5": anthropic,
