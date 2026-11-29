@@ -5,10 +5,10 @@ param(
     [int]$WaitForPid = 0
 )
 $ErrorActionPreference = 'Stop'
-$Cli = '__CLI__'
-$BinaryName = '__BINARY__'
-$Repo = 'https://github.com/__OWNER__/__REPO__'
-$Root = if ($env:CLI_INSTALL_DIR) { $env:CLI_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA '__CLI__\bin' }
+$Cli = 'tokencount'
+$BinaryName = 'tokencount'
+$Repo = 'https://github.com/amxv/tokencount'
+$Root = if ($env:CLI_INSTALL_DIR) { $env:CLI_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'tokencount\bin' }
 if (-not [IO.Path]::IsPathRooted($Root)) { throw 'CLI_INSTALL_DIR must be absolute' }
 if (-not $Target) { $Target = Join-Path $Root "$Cli.exe" }
 if (-not [IO.Path]::IsPathRooted($Target)) { throw 'Target must be an absolute path' }

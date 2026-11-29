@@ -1,95 +1,112 @@
 package app
 
 import (
+	"encoding/json"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
-	"strings"
+	"maps"
+	"os"
+	"slices"
+	"unicode/utf8"
 
-	"github.com/amxv/go-cli-template/internal/buildinfo"
+	"github.com/amxv/tokencount/internal/autoupdate"
+	"github.com/amxv/tokencount/internal/buildinfo"
+	"github.com/amxv/tokencount/internal/upgrade"
 )
 
-const commandName = "mycli"
+const help = `Usage:
+  tokencount --model MODEL [--json] [FILE|-]
+  tokencount --model MODEL [--json] --text STRING
+  tokencount models
+  tokencount --version
+  tokencount upgrade [--check]
+  tokencount auto-update on|off|status
 
-var version = buildinfo.CurrentVersion()
+Reads UTF-8 text from stdin when FILE is omitted or "-".
+Sends the full text to the selected provider and prints its input token count.
+Use "models" to list model IDs and required API key variables.
+`
 
 func Run(args []string, stdout, stderr io.Writer) error {
-	_ = stderr
-
-	if len(args) == 0 || isHelpArg(args[0]) {
-		printRootHelp(stdout)
+	if len(args) == 0 {
+		fmt.Fprint(stdout, help)
 		return nil
 	}
-	if len(args) == 1 && isVersionArg(args[0]) {
-		_, _ = fmt.Fprintf(stdout, "%s %s\n", commandName, version)
-		return nil
-	}
-
 	switch args[0] {
-	case "hello":
-		if len(args) > 1 && isHelpArg(args[1]) {
-			printHelloHelp(stdout)
-			return nil
-		}
-		name := "world"
-		if len(args) > 1 {
-			name = strings.TrimSpace(args[1])
-			if name == "" {
-				name = "world"
-			}
-		}
-		_, _ = fmt.Fprintf(stdout, "Hello, %s!\n", name)
+	case "--help", "-h", "help":
+		fmt.Fprint(stdout, help)
 		return nil
-	default:
-		return fmt.Errorf("unknown command %q (run `%s --help`)", args[0], commandName)
+	case "--version":
+		fmt.Fprintln(stdout, "tokencount", buildinfo.CurrentVersion())
+		return nil
+	case "models":
+		if len(args) > 1 {
+			return errors.New("usage: tokencount models")
+		}
+		for _, model := range slices.Sorted(maps.Keys(models)) {
+			fmt.Fprintln(stdout, model, models[model].key)
+		}
+		return nil
+	case "upgrade":
+		return upgrade.Run(args[1:], stdout)
+	case "auto-update":
+		return autoupdate.Run(args[1:], stdout)
 	}
-}
-
-func isVersionArg(v string) bool {
-	return v == "--version"
-}
-
-func isHelpArg(v string) bool {
-	switch v {
-	case "-h", "--help", "help":
-		return true
-	default:
-		return false
+	flags := flag.NewFlagSet("tokencount", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	flags.Usage = func() { fmt.Fprint(stderr, help) }
+	model := flags.String("model", "", "model ID")
+	literal := flags.String("text", "", "literal text")
+	asJSON := flags.Bool("json", false, "print JSON")
+	if err := flags.Parse(args); err != nil {
+		return err
 	}
-}
-
-func printRootHelp(w io.Writer) {
-	writeLines(w,
-		"mycli - Go CLI template",
-		"",
-		"Usage:",
-		"  mycli [--version]",
-		"  mycli <command> [arguments]",
-		"",
-		"Commands:",
-		"  hello [name]    print a greeting",
-		"",
-		"Examples:",
-		"  mycli --version",
-		"  mycli hello",
-		"  mycli hello agent",
-	)
-}
-
-func printHelloHelp(w io.Writer) {
-	writeLines(w,
-		"mycli hello - print a greeting",
-		"",
-		"Usage:",
-		"  mycli hello [name]",
-		"",
-		"Examples:",
-		"  mycli hello",
-		"  mycli hello Alice",
-	)
-}
-
-func writeLines(w io.Writer, lines ...string) {
-	for _, line := range lines {
-		_, _ = fmt.Fprintln(w, line)
+	p, ok := models[*model]
+	if !ok {
+		return fmt.Errorf("select a supported --model (run tokencount models)")
 	}
+	hasText := false
+	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "text" {
+			hasText = true
+		}
+	})
+	if flags.NArg() > 1 || (hasText && flags.NArg() != 0) {
+		return errors.New("supply one file, stdin, or --text")
+	}
+	key := os.Getenv(p.key)
+	if key == "" && p == google {
+		key = os.Getenv("GOOGLE_API_KEY")
+	}
+	if key == "" {
+		return fmt.Errorf("set %s to count with %s", p.key, *model)
+	}
+	input := *literal
+	if !hasText {
+		var data []byte
+		var err error
+		if flags.NArg() == 0 || flags.Arg(0) == "-" {
+			data, err = io.ReadAll(os.Stdin)
+		} else {
+			data, err = os.ReadFile(flags.Arg(0))
+		}
+		if err != nil {
+			return err
+		}
+		input = string(data)
+	}
+	if !utf8.ValidString(input) {
+		return errors.New("input must be UTF-8 text")
+	}
+	n, err := p.count(*model, input, key)
+	if err != nil {
+		return err
+	}
+	if *asJSON {
+		return json.NewEncoder(stdout).Encode(map[string]any{"model": *model, "input_tokens": n})
+	}
+	_, err = fmt.Fprintln(stdout, n)
+	return err
 }

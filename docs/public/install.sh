@@ -1,13 +1,13 @@
 #!/bin/sh
 # Website-hosted installer for direct GitHub Releases distribution.
 set -eu
-cli='__CLI__'
-binary='__BINARY__'
-repo='https://github.com/__OWNER__/__REPO__'
+cli='tokencount'
+binary='tokencount'
+repo='https://github.com/amxv/tokencount'
 install_dir=${CLI_INSTALL_DIR:-"$HOME/.local/bin"}
 action=${1:-install}
 case "$action" in install|upgrade|--check) ;; *) echo "Usage: install.sh [upgrade|--check]" >&2; exit 2;; esac
-case "$(uname -s)" in Darwin) os=darwin;; Linux) os=linux;; *) echo 'On Windows use __SITE__/install.ps1' >&2; exit 1;; esac
+case "$(uname -s)" in Darwin) os=darwin;; Linux) os=linux;; *) echo 'On Windows use https://tokencount.ashray.xyz/install.ps1' >&2; exit 1;; esac
 case "$(uname -m)" in arm64|aarch64) arch=arm64;; x86_64|amd64) arch=amd64;; *) echo 'Unsupported architecture' >&2; exit 1;; esac
 case "$install_dir" in /*) ;; *) echo 'CLI_INSTALL_DIR must be absolute' >&2; exit 1;; esac
 for tool in curl awk; do command -v "$tool" >/dev/null 2>&1 || { echo "$tool is required" >&2; exit 1; }; done

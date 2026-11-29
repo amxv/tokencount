@@ -1,10 +1,10 @@
 // Bootstrap updates only this identity block. Content pages remain agent-owned.
 const generatedIdentity = {
-  name: "mycli",
-  strapline: "A Go CLI shipped through npm",
-  description: "Documentation for mycli, a starter Go command-line tool template with npm distribution, GitHub release automation, and an embedded ZueDocs-powered docs site.",
-  repoUrl: "https://github.com/amxv/go-cli-template",
-  footerText: "A starter Go CLI template with native binaries, npm installation, release automation, and docs included from day one."
+  "name": "tokencount",
+  "strapline": "Count input tokens with the model provider API",
+  "description": "Count input tokens with the model provider API",
+  "repoUrl": "https://github.com/amxv/tokencount",
+  "footerText": "Count input tokens with the model provider API"
 } as const;
 
 export const siteConfig = {
@@ -22,7 +22,7 @@ export const siteConfig = {
     {
       title: "What this site covers",
       text:
-        "Installation, local development, command customization, release workflow, npm packaging, and docs site maintenance."
+        "Installation, supported models, and release notes."
     },
     {
       title: "Repository",
@@ -35,8 +35,6 @@ export const siteConfig = {
 
 export const docCategories = [
   "Start",
-  "Development",
-  "Distribution",
   "Reference"
 ] as const;
 

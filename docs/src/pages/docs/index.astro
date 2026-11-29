@@ -12,18 +12,13 @@ const grouped = docCategories.map((category) => ({
 
 <BaseLayout
   title={`${siteConfig.name} Docs`}
-  description="Read the mycli guides for bootstrap, customization, release packaging, command reference, and docs maintenance."
+  description={siteConfig.description}
   siteConfig={siteConfig}
   primaryNav={primaryNav}
 >
   <section class="shell docs-index-hero">
     <p class="section-label">Documentation</p>
-    <h1>Use the docs to customize mycli, validate local changes, and ship future Go CLIs with documentation included.</h1>
-    <p>
-      Start with bootstrap, then move into command customization, npm distribution,
-      release automation, command reference, and docs-site maintenance. The structure follows
-      the way a small CLI grows from template to shipped tool.
-    </p>
+    <h1>tokencount documentation</h1>
   </section>
   <section class="shell docs-index">
     {grouped.map((group) => (

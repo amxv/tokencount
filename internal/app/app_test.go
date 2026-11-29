@@ -32,23 +32,8 @@ func TestRunVersion(t *testing.T) {
 		t.Fatalf("Run returned error: %v", err)
 	}
 
-	if !strings.Contains(out.String(), "mycli ") {
+	if !strings.Contains(out.String(), "tokencount ") {
 		t.Fatalf("unexpected version output: %q", out.String())
-	}
-}
-
-func TestRunHello(t *testing.T) {
-	var out bytes.Buffer
-	var errBuf bytes.Buffer
-
-	err := Run([]string{"hello", "Codex"}, &out, &errBuf)
-	if err != nil {
-		t.Fatalf("Run returned error: %v", err)
-	}
-
-	got := out.String()
-	if got != "Hello, Codex!\n" {
-		t.Fatalf("unexpected output: %q", got)
 	}
 }
 

@@ -1,79 +1,31 @@
 ---
 title: Quickstart
-description: Install dependencies, run the starter CLI, and start the bundled ZueDocs site.
+description: Install tokencount and count your first input.
 order: 1
 category: Start
-summary: The fastest path from a fresh clone to a working CLI and local docs site.
 ---
+Count the input tokens in a UTF-8 file, a pipe, or a literal string. The CLI sends the text directly to the selected model provider's counting endpoint as one user input. Whitespace and trailing newlines are preserved. Anthropic describes its preflight count as an estimate that can differ slightly from the eventual message usage.
 
-## Clone and initialize
+## Install
 
-For a brand-new CLI, create the repository from the directory where the clone
-should be created:
+macOS and Linux:
 
-```bash
-gh repo create acme/pluck \
-  --public \
-  --template amxv/go-cli-template \
-  --clone
+```sh
+curl -fsSL https://tokencount.ashray.xyz/install.sh | sh
 ```
 
-Then run bootstrap from the new repository root:
+On Windows, run `irm https://tokencount.ashray.xyz/install.ps1 | iex` in PowerShell. Installers verify the release checksum. Use `tokencount upgrade` to update.
 
-```bash
-cd pluck
-make bootstrap BOOTSTRAP_ARGS='--cli-name pluck --github-owner acme \
-  --github-repo pluck --npm-package @acme/pluck --license Apache-2.0'
+## Count tokens
+
+Set the environment variable for the provider you use: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` (also accepts `GOOGLE_API_KEY`).
+
+```sh
+tokencount models
+tokencount --model gpt-6.2-astra README.md
+git diff | tokencount --model claude-opus-5-5
+tokencount --model gemini-4-neon --text 'Hello, world!'
+tokencount --model gpt-6-luna --json main.go
 ```
 
-The bootstrap command runs from the repository root and never reclones. Omit
-`--public` in the GitHub command for the safe private default. Use public
-visibility for the normal anonymous npm installation path.
-
-For an existing clone, run `make bootstrap` with the identity options shown in the
-customization guide. No manual `mycli` rename sweep is required.
-
-## Install dependencies
-
-Install Go, Node.js, and Bun, then install JavaScript dependencies:
-
-```bash
-make docs-install
-```
-
-The repository uses Go for the CLI, Node for the npm wrapper, and a self-contained
-Astro/ZueDocs workspace under `docs/` for the docs site.
-
-## Run the starter CLI
-
-Use the make targets to validate and build the starter command:
-
-```bash
-make check
-make build
-./dist/mycli --help
-./dist/mycli hello
-```
-
-The sample command is intentionally small so it is easy to replace.
-
-## Start the docs site
-
-Run the embedded documentation site locally:
-
-```bash
-make docs-dev
-```
-
-Astro usually serves the site at `http://localhost:4321`.
-
-## First customization pass
-
-Replace the starter command behavior in:
-
-```bash
-internal/app/app.go
-internal/app/app_test.go
-```
-
-Keep the docs open while you edit so the quickstart, command reference, and release notes stay aligned with the actual CLI.
+The default output is one integer. JSON includes `model` and `input_tokens`. Provider and input errors exit nonzero. Put options before the file path. For a filename beginning with a dash, use `-- ./filename`.
