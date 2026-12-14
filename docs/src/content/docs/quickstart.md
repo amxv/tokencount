@@ -24,7 +24,7 @@ An environment variable takes precedence over a saved key for that run. Use `OPE
 
 ```sh
 tokencount models
-tokencount --model gpt-6.2-astra README.md
+tokencount --model gpt-6.3-astra README.md
 git diff | tokencount --model claude-opus-5-5
 tokencount --model gemini-4-neon --text 'Hello, world!'
 tokencount --model gpt-6-luna --json main.go

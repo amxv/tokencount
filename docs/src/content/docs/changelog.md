@@ -5,6 +5,10 @@ order: 3
 category: Reference
 ---
 
+## 0.2.1 · December 14, 2026
+
+Replace GPT-6.2 Astra with GPT-6.3 Astra for OpenAI input token counting.
+
 ## 0.2.0 · November 30, 2026
 
 Save each provider's API key once in the operating system's credential store with `tokencount auth set`. Counts reuse the key across shell sessions. Environment variables override saved keys for individual runs.

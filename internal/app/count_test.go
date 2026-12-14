@@ -25,7 +25,7 @@ func TestProviderCounts(t *testing.T) {
 	original := client.Transport
 	t.Cleanup(func() { client.Transport = original })
 	for _, tc := range []struct{ model, header, url, payload, response string }{
-		{"gpt-6.2-astra", "Authorization", openai.endpoint, `{"model":"gpt-6.2-astra","input":" café\r\n🙂\n"}`, `{"input_tokens":9,"object":"response.input_tokens"}`},
+		{"gpt-6.3-astra", "Authorization", openai.endpoint, `{"model":"gpt-6.3-astra","input":" café\r\n🙂\n"}`, `{"input_tokens":9,"object":"response.input_tokens"}`},
 		{"claude-haiku-5-5", "x-api-key", anthropic.endpoint, `{"model":"claude-haiku-5-5","messages":[{"role":"user","content":" café\r\n🙂\n"}]}`, `{"input_tokens":9}`},
 		{"gemini-4-carbon", "x-goog-api-key", google.endpoint + "gemini-4-carbon:countTokens", `{"contents":[{"parts":[{"text":" café\r\n🙂\n"}],"role":"user"}]}`, `{"totalTokens":9}`},
 	} {
