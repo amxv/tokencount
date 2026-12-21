@@ -5,6 +5,10 @@ order: 3
 category: Reference
 ---
 
+## 0.2.3 · December 22, 2026
+
+Replace Claude Sonnet 5.5 with Claude Sonnet 5.6 for Anthropic input token counting.
+
 ## 0.2.2 · December 22, 2026
 
 Replace Claude Opus 5.5 with Claude Opus 5.6 for Anthropic input token counting.

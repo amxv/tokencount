@@ -15,7 +15,7 @@ var anthropic = provider{"anthropic", "ANTHROPIC_API_KEY", "https://api.anthropi
 var google = provider{"google", "GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/models/", "totalTokens"}
 var models = map[string]provider{
 	"gpt-6.3-astra": openai, "gpt-6.2-sol": openai, "gpt-6.1-terra": openai, "gpt-6-luna": openai,
-	"claude-fable-5-2": anthropic, "claude-opus-5-6": anthropic, "claude-sonnet-5-5": anthropic, "claude-haiku-5-5": anthropic,
+	"claude-fable-5-2": anthropic, "claude-opus-5-6": anthropic, "claude-sonnet-5-6": anthropic, "claude-haiku-5-5": anthropic,
 	"gemini-4-neon": google, "gemini-4-carbon": google, "gemini-4-hydrogen": google,
 }
 
