@@ -5,6 +5,10 @@ order: 3
 category: Reference
 ---
 
+## 0.2.2 · December 22, 2026
+
+Replace Claude Opus 5.5 with Claude Opus 5.6 for Anthropic input token counting.
+
 ## 0.2.1 · December 14, 2026
 
 Replace GPT-6.2 Astra with GPT-6.3 Astra for OpenAI input token counting.
