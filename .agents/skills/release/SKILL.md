@@ -26,7 +26,7 @@ if the project bootstrapped with `--distribution npm`.
 ## Optional macOS menu bar artifacts
 
 When the direct-release project contains apps/menubar, the tag workflow must
-also build signed Apple Silicon/Intel Swift bundles. Each macOS tarball includes
+also build a signed Apple silicon Swift bundle. The macOS tarball includes
 the version-matched CLI, AppName.app and license, accompanied by a .sha256
 sidecar. Verify code signatures, release-asset checksums, and the website
 installer's update/relaunch path. Without apps/menubar, do not expect these
